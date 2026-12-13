@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chorée</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chorée">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#e3204b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6f1,#170b12);--ink:light-dark(#1f0f18,#fbeef2);--card:light-dark(#fff,#25141f);--line:light-dark(#f0d6dd,#3d2533);--muted:light-dark(#7c5e6e,#c7a8b8);--red:light-dark(#e3204b,#c41a42);--soft:light-dark(#ffe6ea,#3a1726);--floor:#2b2024;--lime:#c8f24f;--warn:#ffcf33;--tt:.6s}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{background:var(--red);color:#fff;padding:max(clamp(18px,3vw,34px),env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) 18px max(4vw,16px,env(safe-area-inset-left,0px))}
+main{padding-bottom:max(60px,env(safe-area-inset-bottom,0px))!important}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Syne,Inter,sans-serif;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.band select,.band input{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);border-radius:12px;color:#fff;min-height:44px;padding:8px 12px;font-size:16px}
+.band select option{color:#1f0f18}
+.band input::placeholder{color:rgba(255,255,255,.72)}
+.wbtn{background:#fff;color:var(--red);border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:700}
+.meta{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;margin-top:16px}
+.meta label{display:grid;gap:4px;font-size:13px;font-weight:500}
+#ttl{font:700 20px Syne,Inter,sans-serif}
+.st{margin-top:10px;font-size:14px;opacity:.92;display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:600px){.meta{grid-template-columns:minmax(0,1fr)}}
+.ro{background:var(--warn);color:#1f0f18;padding:10px max(4vw,16px);font-weight:600;font-size:15px}
+.ro[hidden]{display:none}
+main{padding:16px max(4vw,16px) 60px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.th{flex:none;width:128px;scroll-snap-align:start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px;text-align:left;display:grid;gap:4px}
+.th b{font:800 18px/1 Syne,Inter,sans-serif;color:var(--red)}
+.th span{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th svg{width:100%;display:block;border-radius:6px}
+.th.on{border-color:var(--red);background:var(--soft)}
+.th.add{display:grid;place-items:center;border-style:dashed;color:var(--muted);font-weight:700;min-height:110px}
+.fl{fill:var(--floor)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pn{font:800 44px/1 Syne,Inter,sans-serif;color:var(--red)}
+.pn small{font-size:18px;color:var(--muted)}
+.ph .f{flex:1 1 220px;display:grid;gap:6px}
+.ph input{border:0;background:var(--soft);border-radius:10px;padding:8px 10px;min-height:42px;font-size:16px}
+#pName{font:700 19px Syne,Inter,sans-serif}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.btn{background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 13px;font-weight:600}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--red);color:#fff;border:0;border-radius:999px;min-height:46px;padding:8px 20px;font-weight:700}
+.tools select{background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px;font-size:16px}
+.sp{flex:1}
+#stage{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:14px}
+.dn{transition:transform var(--tt) ease,opacity .3s;cursor:grab}
+.dn.drag{transition:none;cursor:grabbing}
+.dn.off{opacity:0;pointer-events:none}
+.dn .b{stroke:#fff;stroke-width:0}
+.dn.sel .b{stroke-width:.9}
+.dn .i{font:700 2.5px Inter,sans-serif;fill:#1f0f18;text-anchor:middle;pointer-events:none}
+.dn .n{font:600 2.4px Inter,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--floor);stroke-width:.8}
+.dn .sr{fill:none;stroke:var(--lime);stroke-width:.6;stroke-dasharray:1.2 .8;opacity:0}
+.dn.solo .sr{opacity:1}
+.dn .bd{fill:var(--warn);opacity:0}
+.dn.al .bd{opacity:1}
+.zl{font:600 2.3px Inter,sans-serif;fill:rgba(255,255,255,.45);text-anchor:middle}
+.pub{font:700 3px Inter,sans-serif;fill:var(--muted);text-anchor:middle}
+@media(prefers-reduced-motion:reduce){.dn{transition:none}}
+.tray{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px;color:var(--muted)}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px 5px 6px;min-height:38px;display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);font-weight:600}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;display:inline-block}
+.selbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:10px;border-radius:12px;background:var(--soft)}
+.selbar[hidden]{display:none}
+.selbar b{margin-right:auto}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+h2{font:800 24px/1.1 Syne,Inter,sans-serif;margin:0 0 10px}
+.notes{display:grid;gap:8px;margin-bottom:10px}
+.note{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:8px}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.note small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.ic{background:none;border:0;border-radius:10px;min-width:40px;min-height:40px;color:var(--muted);font-size:17px}
+.ic:hover{background:var(--soft);color:var(--ink)}
+textarea{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;font-size:16px;min-height:70px;resize:vertical}
+.drow{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}
+.drow:first-of-type{border-top:0}
+.dh{display:flex;gap:6px;align-items:center}
+.dh input{flex:1;border:0;background:transparent;font-weight:700;font-size:16px;padding:6px 4px;border-radius:8px;min-height:38px}
+.dh input:hover,.dh input:focus{background:var(--soft)}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1.5px var(--line);flex:none}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.nums{display:flex;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.al{display:flex;gap:6px;flex-wrap:wrap}
+.al span{font-size:13px;font-weight:600;border-radius:8px;padding:3px 8px}
+.al .hi{background:var(--red);color:#fff}
+.al .lo{background:#3aa0ff;color:#fff}
+.al .mid{background:var(--warn);color:#1f0f18}
+.key{display:flex;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap;margin-bottom:6px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.add2{display:flex;gap:6px;margin-top:10px}
+.add2 input{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:8px 10px;font-size:16px}
+.sum{font:800 34px/1 Syne,Inter,sans-serif;color:var(--red)}
+.empty{text-align:center;padding:48px 16px;max-width:560px;margin:0 auto}
+.empty h2{font-size:30px}
+.empty p{color:var(--muted)}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.dlg{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.dlg[hidden],[hidden]{display:none!important}
+.dlg>div{background:var(--card);border-radius:18px;padding:20px;max-width:420px;width:100%}
+.dlg .row{justify-content:flex-end}
+.danger{background:var(--red);color:#fff;border:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:90vw}
+.side{display:grid;gap:18px}
+.grid.wide{grid-template-columns:minmax(0,1fr)}
+.fld{display:grid;gap:4px;font-size:14px;font-weight:600;margin-bottom:12px}
+.fld input,.fld select{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:8px 10px;font-size:16px}
+.dlg>div{max-height:92vh;overflow:auto}
+.tm{font-size:13px;color:var(--muted);white-space:nowrap}
+.grow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#stage.non .n{display:none}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:12px}
+.idea{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:6px;display:grid;gap:4px;text-align:left;font-weight:600;font-size:14px}
+.idea:hover{border-color:var(--red)}
+.idea svg{width:100%;display:block;border-radius:8px}
+.irow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.irow label{display:grid;gap:2px;font-size:13px;color:var(--muted)}
+.irow select{background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px;font-size:16px;color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <h1>Chorée</h1>
+   <div class="pick">
+    <select id="pick" aria-label="Choisir une chorée"></select>
+    <button class="wbtn" id="new">+ Nouvelle chorée</button>
+    <button class="wbtn" id="bkB">Sauvegarde</button>
+   </div>
+  </div>
+  <div class="meta">
+   <label>Nom de la chorée<input id="ttl" placeholder="Gala de juin – groupe ados"></label>
+   <label>Musique<input id="mus" placeholder="Titre – artiste"></label>
+  </div>
+  <div class="st"><span id="st">Chargement…</span><span id="cnt"></span></div>
+ </div>
+</header>
+<div class="ro" id="ro" hidden>Lecture seule : demande à la propriétaire de la page de te donner le droit de modifier.</div>
+
+<main><div class="wrap">
+ <div class="empty" id="empty" hidden>
+  <h2>Les placements de ta chorée, sur une seule scène</h2>
+  <p>Ajoute tes danseuses, crée les placements 1, 2, 3… en les faisant glisser sur la scène, puis lance l'enchaînement. Les indicateurs repèrent qui est trop souvent devant ou en solo.</p>
+  <div class="row"><button class="go" id="eNew">Nouvelle chorée</button><button class="btn" id="eGr">Enregistrer un groupe de danseuses</button><button class="btn" id="eEx">Voir un exemple</button></div>
+  <p class="hint" id="eGl"></p>
+ </div>
+
+ <div class="grid" id="app" hidden>
+  <div>
+   <div class="strip" id="strip" aria-label="Placements"></div>
+   <section class="card">
+    <div class="ph">
+     <div class="pn"><span id="pNum">1</span><small id="pTot"> / 1</small></div>
+     <div class="f">
+      <input id="pName" placeholder="Nom du placement (ex. Entrée en ligne)" aria-label="Nom du placement">
+      <input id="pCue" placeholder="Repère musical (ex. Refrain 1, huit 3)" aria-label="Repère musical">
+     </div>
+    </div>
+    <div class="tools">
+     <button class="btn" id="prv" aria-label="Placement précédent">◀</button>
+     <button class="btn" id="nxt" aria-label="Placement suivant">▶</button>
+     <button class="go" id="go">▶ Enchaîner</button>
+     <select id="spd" aria-label="Vitesse"><option value="2600">Lent</option><option value="1700" selected>Normal</option><option value="1000">Rapide</option></select>
+     <button class="btn" id="paths" aria-pressed="false">Trajets</button>
+     <button class="btn" id="nmB" aria-pressed="true">Prénoms</button>
+     <button class="btn" id="bigB" aria-pressed="false">Agrandir la scène</button>
+     <button class="btn" id="ideaB" aria-pressed="false">Idées de placement</button>
+     <span class="sp"></span>
+     <button class="btn" id="addP2">+ Placement après</button>
+     <button class="btn" id="mvL" aria-label="Déplacer avant">←</button>
+     <button class="btn" id="mvR" aria-label="Déplacer après">→</button>
+     <button class="btn" id="delP">Supprimer</button>
+    </div>
+    <svg id="stage" viewBox="-3 -3 106 72" role="img" aria-label="Scène vue de dessus, le public en bas">
+     <rect x="0" y="0" width="100" height="60" rx="2" class="fl"/>
+     <rect x="0" y="40" width="100" height="20" fill="rgba(255,255,255,.05)"/>
+     <rect x="33" y="0" width="34" height="60" fill="rgba(255,255,255,.03)"/>
+     <g stroke="rgba(255,255,255,.12)" stroke-width=".25" stroke-dasharray="1 1"><line x1="33" y1="0" x2="33" y2="60"/><line x1="67" y1="0" x2="67" y2="60"/><line x1="0" y1="20" x2="100" y2="20"/><line x1="0" y1="40" x2="100" y2="40"/></g>
+     <text class="zl" x="50" y="4">Fond de scène</text>
+     <text class="zl" x="50" y="58">Devant</text>
+     <text class="pub" x="50" y="66.5">Public</text>
+     <g id="pth"></g>
+     <g id="dz"></g>
+    </svg>
+    <div class="selbar" id="selbar">
+     <span class="dot" id="sDot"></span><b id="sName"></b>
+     <button class="btn" id="sSolo" aria-pressed="false">Solo</button>
+     <button class="btn" id="sOff">En coulisse</button>
+    </div>
+    <div class="tray" id="tray"></div>
+    <p class="hint">Fais glisser une danseuse pour la placer. Touche-la pour la marquer en solo ou la sortir de scène.</p>
+   </section>
+
+   <section class="card" id="ideaC" style="margin-top:18px" hidden>
+    <h2 id="iT">Idées de placement</h2>
+    <div class="irow">
+     <label>Qui va où<select id="iMode"><option value="near">Trajets les plus courts</option><option value="fair">Faire tourner les places devant</option><option value="rand">Au hasard</option></select></label>
+     <label>Appliquer à<select id="iTgt"><option value="new">Un nouveau placement après</option><option value="cur">Ce placement</option></select></label>
+     <label>Danseuses<select id="iWho"><option value="all">Toutes</option><option value="on">Celles sur scène</option></select></label>
+     <span class="sp"></span>
+     <button class="btn" id="iUndo" disabled>Annuler la dernière idée</button>
+    </div>
+    <div class="ideas" id="ideas"></div>
+   </section>
+
+   <section class="card" style="margin-top:18px">
+    <h2>Notes du placement <span id="nNum"></span></h2>
+    <div class="notes" id="notes"></div>
+    <textarea id="nt" placeholder="Une remarque, une correction, un rappel pour les autres monitrices…"></textarea>
+    <div class="row" style="justify-content:flex-end"><button class="go" id="nAdd">Ajouter la note</button></div>
+   </section>
+  </div>
+
+  <aside class="side">
+   <section class="card">
+    <h2>Groupes de danseuses</h2>
+    <p class="hint" style="margin-top:0">Enregistre ta troupe une fois, puis choisis-la à chaque nouvelle chorée.</p>
+    <div id="gl"></div>
+    <div class="grow"><button class="go" id="gNew">Nouveau groupe</button><button class="btn" id="gSave">Enregistrer ces danseuses comme groupe</button></div>
+   </section>
+   <section class="card">
+    <div style="display:flex;align-items:baseline;gap:10px"><span class="sum" id="aCount">0</span><h2 style="margin:0">alertes d'équilibre</h2></div>
+    <p class="hint" id="aHint"></p>
+    <button class="btn" id="fAl" aria-pressed="false" style="margin-bottom:8px">Seulement les alertes</button>
+    <div class="key"><span><i style="background:var(--red)"></i>devant</span><span><i style="background:#f59ab0"></i>milieu</span><span><i style="background:#8a6f7c"></i>fond</span></div>
+    <div id="dl"></div>
+    <div class="add2"><input id="dIn" placeholder="Prénom, ou plusieurs : Léa, Inès, Chloé" aria-label="Ajouter des danseuses"><button class="go" id="dAdd">Ajouter</button></div>
+    <p class="hint">Sépare les prénoms par des virgules pour ajouter tout le groupe d'un coup.</p>
+   </section>
+  </aside>
+ </div>
+</div></main>
+
+<div class="dlg" id="dlg" hidden><div>
+ <h2 id="dT"></h2><p id="dB"></p><div class="row" id="dR"></div>
+</div></div>
+<div class="dlg" id="ncD" hidden><div>
+ <h2>Nouvelle chorée</h2>
+ <label class="fld">Nom de la chorée<input id="ncN" placeholder="Gala de juin – ados"></label>
+ <label class="fld">Danseuses<select id="ncG"></select></label>
+ <div class="row"><button class="btn" data-x="1">Annuler</button><button class="go" id="ncOk">Créer</button></div>
+</div></div>
+<div class="dlg" id="gD" hidden><div>
+ <h2 id="gT">Nouveau groupe</h2>
+ <label class="fld">Nom du groupe<input id="gN" placeholder="Ados – mercredi"></label>
+ <label class="fld">Prénoms, un par ligne ou séparés par des virgules<textarea id="gL" rows="10" placeholder="Léa&#10;Inès&#10;Chloé"></textarea></label>
+ <div class="row"><button class="btn" data-x="1">Annuler</button><button class="go" id="gOk">Enregistrer le groupe</button></div>
+</div></div>
+<div class="dlg" id="bkD" hidden><div>
+ <h2>Sauvegarde</h2>
+ <p id="bkI"></p>
+ <div class="grow"><button class="go" id="bkE">Exporter une sauvegarde</button><label class="btn" for="bkF" style="display:inline-flex;align-items:center;cursor:pointer">Importer une sauvegarde</label><input type="file" id="bkF" accept=".json,application/json" hidden></div>
+ <p class="hint">Tout est enregistré dans ce téléphone. Exporte régulièrement et garde le fichier dans Fichiers ou envoie-le-toi par mail : si l'appli est supprimée, tu pourras tout récupérer. Pour donner tes chorées à une autre monitrice, envoie-lui le fichier : elle l'importe sur son téléphone.</p>
+ <div class="row"><button class="btn" data-x="1">Fermer</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const NS='http://www.w3.org/2000/svg';
+const COLORS=['#ff6b6b','#ffb020','#2fbf71','#3aa0ff','#b98bff','#ff7ac6','#00c2c7','#a3d14a','#ff8a3d','#7d8cff','#e0c341','#f2f2f2','#c0392b','#8e6b3e','#16a085','#1f6fd1','#8e44ad','#d35480','#5fd3a8','#d4e157','#ffab91','#90a4ff','#bcaaa4','#9e9e9e'];
+const nextColor=used=>COLORS.find(x=>!used.includes(x))||COLORS[used.length%COLORS.length];
+const parseNames=s=>{const seen=new Set();return String(s).split(/[,;\n]+/).map(x=>x.trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))};
+const num=v=>Number(v)||0;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* base locale (si le compte n'est pas joignable) : même interface que db */
+function memDb(){
+ const K='choree.local.v2';let S=ls.get(K,{});const subs=new Set();
+ const kids=p=>Object.keys(S).filter(k=>k.slice(0,k.lastIndexOf('/'))===p).map(k=>({id:k.slice(k.lastIndexOf('/')+1),data:()=>S[k]}));
+ const emit=()=>{ls.set(K,S);subs.forEach(s=>s.cb({docs:kids(s.p),metadata:{}}))};
+ return{collection:p=>({onSnapshot(cb){const s={p,cb};subs.add(s);setTimeout(()=>cb({docs:kids(p),metadata:{}}));return()=>subs.delete(s)}}),
+  doc:p=>({set(v){S[p]=clone(v);setTimeout(emit);return Promise.resolve()},delete(){delete S[p];setTimeout(emit);return Promise.resolve()}})};
+}
+
+let db=null,mode='',me='moi',U=null,loaded=false;
+let choreos={},cur=(location.hash||'').slice(1)||null,P=[],N=[],pi=0,selD=null;
+let groups={},unG=null;
+let unC=null,unP=null,unN=null,subCid=null,dragging=false,play=null,names={};
+const C=()=>cur&&choreos[cur]||null;
+const PP=()=>P[pi]||null;
+const status=t=>$('#st').textContent=t;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+const fail=()=>toast('Pas enregistré : vérifie ta connexion ou tes droits de modification');
+const put=(p,v)=>{try{return db.doc(p).set(clone(v)).catch(fail)}catch(e){fail()}};
+const del=p=>{try{return db.doc(p).delete().catch(fail)}catch(e){fail()}};
+const sorted=()=>Object.keys(choreos).sort((a,b)=>num(choreos[b].created)-num(choreos[a].created));
+const setVal=(s,v)=>{const e=$(s);if(document.activeElement!==e)e.value=v};
+const initials=n=>{const w=String(n||'?').trim().split(/\s+/);return(w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
+function dialog(t,b,btns){$('#dT').textContent=t;$('#dB').textContent=b;$('#dR').innerHTML=btns.map((x,i)=>`<button class="btn${x.danger?' danger':''}" data-k="${i}">${esc(x.t)}</button>`).join('');$('#dlg').hidden=false;$('#dR').onclick=e=>{const k=e.target.dataset.k;if(k==null)return;$('#dlg').hidden=true;btns[k].f&&btns[k].f()}}
+
+/* ---------- abonnements ---------- */
+function start(d,m){
+ db=d;mode=m;[unC,unP,unN,unG].forEach(u=>typeof u==='function'&&u());subCid=null;loaded=false;
+ unG=db.collection('groups').onSnapshot(s=>{groups={};s.docs.forEach(x=>{const v=x.data();if(v){const id=x.id||v.id;groups[id]={...clone(v),id}}});renderGroups()},()=>{});
+ status('Enregistré sur ce téléphone, fonctionne sans internet');
+ const t=setTimeout(()=>{if(!loaded)status('Chargement lent… vérifie ta connexion')},10000);
+ unC=db.collection('choreos').onSnapshot(s=>{
+  clearTimeout(t);loaded=true;choreos={};
+  s.docs.forEach(x=>{const v=x.data();if(v){const id=x.id||v.id;choreos[id]={...clone(v),id}}});
+  if(!cur||!choreos[cur])cur=sorted()[0]||null;
+  follow();render();
+ },()=>status('Impossible de charger les chorées'));
+}
+function follow(){
+ if(subCid===cur)return;
+ unP&&unP();unN&&unN();P=[];N=[];pi=0;selD=null;subCid=cur;
+ if(!cur)return;
+ try{if(location.hash.slice(1)!==cur)location.hash=cur}catch(e){}
+ const cid=cur;
+ unP=db.collection(`choreos/${cid}/placements`).onSnapshot(s=>{if(cid!==cur)return;P=s.docs.map(x=>{const v=clone(x.data());v.id=x.id||v.id;return v}).sort((a,b)=>num(a.o)-num(b.o));pi=Math.min(pi,Math.max(0,P.length-1));render()});
+ unN=db.collection(`choreos/${cid}/notes`).onSnapshot(s=>{if(cid!==cur)return;N=s.docs.map(x=>{const v=clone(x.data());v.id=x.id||v.id;return v});renderNotes()});
+}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&choreos[h]){cur=h;follow();render()}});
+
+/* ---------- écritures ---------- */
+function saveC(c){choreos[c.id]=c;put('choreos/'+c.id,c)}
+function saveP(p){const i=P.findIndex(x=>x.id===p.id);if(i>=0)P[i]=p;else P.push(p);P.sort((a,b)=>a.o-b.o);render();put(`choreos/${cur}/placements/${p.id}`,p)}
+function defaultPos(c){const o={},pts=IDEAS[1][1](c.dancers.length).map(fix);c.dancers.forEach((d,i)=>o[d.id]=pts[i]);return o}
+function freeSpot(pos){const used=Object.values(pos||{});for(let y=54;y>=6;y-=6)for(let x=6;x<=94;x+=6)if(!used.some(q=>Math.hypot(num(q[0])-x,num(q[1])-y)<5))return[x,y];return[50,30]}
+
+/* ---------- générateur d'idées ---------- */
+const lin=(n,x1,y1,x2,y2)=>Array.from({length:n},(_,i)=>{const t=n===1?.5:i/(n-1);return[x1+(x2-x1)*t,y1+(y2-y1)*t]});
+const ring=(n,cx,cy,rx,ry,a0=0,a1=2*Math.PI,closed=true)=>Array.from({length:n},(_,i)=>{const t=closed?i/n:(n===1?.5:i/(n-1)),a=a0+(a1-a0)*t;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
+const split=(n,k)=>Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0));
+function rows(n,k,y0,y1,x0=8,x1=92,stag=false){const out=[];split(n,k).forEach((m,r)=>{const y=k===1?(y0+y1)/2:y0+(y1-y0)*r/(k-1);const sp=m>1?(x1-x0)/(m-1):0,sh=stag&&r%2&&m>1?sp/2:0;out.push(...lin(m,x0+sh/2,y,x1-sh/2,y).map(p=>[p[0]+(stag&&r%2?(m>1?0:0):0),p[1]]))});return out}
+function quin(n){const k=Math.max(2,Math.ceil(n/7)),out=[];split(n,k).forEach((m,r)=>{const y=k===1?31:10+42*r/(k-1),sp=Math.min(12,84/Math.max(1,m)),w=sp*(m-1),x0=50-w/2+(r%2?sp/4:-sp/4);out.push(...Array.from({length:m},(_,i)=>[x0+i*sp,y]))});return out}
+function block(n,cx,cy,w,h){const cols=Math.max(1,Math.round(Math.sqrt(n*w/h))),k=Math.ceil(n/cols);return rows(n,k,cy-h/2,cy+h/2,cx-w/2,cx+w/2)}
+function along(n,pts,closed){const Q=closed?[...pts,pts[0]]:pts,seg=[];let L=0;for(let i=0;i<Q.length-1;i++){const d=Math.hypot(Q[i+1][0]-Q[i][0],Q[i+1][1]-Q[i][1]);seg.push(d);L+=d}
+ return Array.from({length:n},(_,k)=>{let t=closed?L*k/n:(n===1?L/2:L*k/(n-1)),i=0;while(i<seg.length-1&&t>seg[i]){t-=seg[i];i++}const f=seg[i]?Math.min(1,t/seg[i]):0;return[Q[i][0]+(Q[i+1][0]-Q[i][0])*f,Q[i][1]+(Q[i+1][1]-Q[i][1])*f]})}
+function pyr(n,apexFront){const sz=[];let s=0,r=1;while(s+r<=n){sz.push(r);s+=r;r++}if(s<n){if(n-s>=sz.length)sz.push(n-s);else sz[sz.length-1]+=n-s}
+ const k=sz.length,out=[];sz.forEach((m,i)=>{const y=k===1?31:(apexFront?52-42*i/(k-1):10+42*i/(k-1)),sp=Math.min(9,86/Math.max(1,m-1)),w=sp*(m-1);out.push(...lin(m,50-w/2,y,50+w/2,y))});return out}
+const IDEAS=[
+ ['Lignes',n=>rows(n,Math.ceil(n/8),12,50)],
+ ['Quinconce',quin],
+ ['V (pointe devant)',n=>{const a=Math.ceil((n-1)/2),b=n-1-a;return[[50,53],...lin(a+1,50,53,8,10).slice(1),...lin(b+1,50,53,92,10).slice(1)]}],
+ ['Flèche (pointe au fond)',n=>{const a=Math.ceil((n-1)/2),b=n-1-a;return[[50,8],...lin(a+1,50,8,8,52).slice(1),...lin(b+1,50,8,92,52).slice(1)]}],
+ ['Diagonale',n=>n<=12?lin(n,8,8,92,54):(([a,b])=>[...lin(a,6,18,72,56),...lin(b,28,4,94,42)])(split(n,2))],
+ ['Cercle',n=>n<=14?ring(n,50,31,32,21):(([a,b])=>[...ring(a,50,31,42,25),...ring(b,50,31,21,11,.3)])([Math.ceil(n*.6),n-Math.ceil(n*.6)])],
+ ['Ronde + soliste',n=>[[50,31],...ring(n-1,50,31,n>16?40:30,n>16?24:20)]],
+ ['Arc ouvert au public',n=>n<=13?ring(n,50,50,42,38,Math.PI,2*Math.PI,false):(([a,b])=>[...ring(a,50,52,44,42,Math.PI,2*Math.PI,false),...ring(b,50,52,26,24,Math.PI*1.1,Math.PI*1.9,false)])([Math.ceil(n*.58),n-Math.ceil(n*.58)])],
+ ['Pyramide (pointe devant)',n=>pyr(n,true)],
+ ['Pyramide inversée',n=>pyr(n,false)],
+ ['Deux groupes',n=>(([a,b])=>[...block(a,24,31,34,40),...block(b,76,31,34,40)])(split(n,2))],
+ ['Trois groupes',n=>(([a,b,c])=>[...block(a,50,44,28,18),...block(b,16,20,24,26),...block(c,84,20,24,26)])(split(n,3))],
+ ['Soliste + bloc',n=>[[50,53],...block(n-1,50,24,80,30)]],
+ ['Croix (X)',n=>{const s=split(n-1,4),E=[[8,8],[92,8],[8,54],[92,54]];return[[50,31],...s.flatMap((m,i)=>lin(m+1,50,31,E[i][0],E[i][1]).slice(1))]}],
+ ['Losange',n=>n<=16?along(n,[[50,6],[92,31],[50,56],[8,31]],true):(([a,b])=>[...along(a,[[50,4],[94,31],[50,58],[6,31]],true),...along(b,[[50,18],[72,31],[50,44],[28,31]],true)])([Math.ceil(n*.62),n-Math.ceil(n*.62)])],
+ ['Colonnes',n=>{const k=Math.min(6,Math.max(2,Math.ceil(n/5)));return split(n,k).flatMap((m,i)=>lin(m,k===1?50:12+76*i/(k-1),10,k===1?50:12+76*i/(k-1),52))}],
+ ['Zigzag',n=>along(n,[[6,50],[28,12],[50,50],[72,12],[94,50]],false)],
+ ['Vague',n=>n<=13?Array.from({length:n},(_,i)=>{const x=n===1?50:8+84*i/(n-1);return[x,31+16*Math.sin(x/100*2*Math.PI)]}):(([a,b])=>[...Array.from({length:a},(_,i)=>{const x=8+84*i/(a-1);return[x,22+12*Math.sin(x/100*2*Math.PI)]}),...Array.from({length:b},(_,i)=>{const x=8+84*i/Math.max(1,b-1);return[x,44+12*Math.sin(x/100*2*Math.PI)]})])(split(n,2))],
+ ['Bloc compact',n=>block(n,50,31,62,36)]
+];
+const fix=q=>[Math.round(Math.min(97,Math.max(3,q[0]))*2)/2,Math.round(Math.min(57,Math.max(3,q[1]))*2)/2];
+function whoIdea(){const c=C(),p=PP();if(!c)return[];if($('#iWho').value==='on'&&p){const on=c.dancers.filter(d=>(p.pos||{})[d.id]);if(on.length)return on}return c.dancers}
+function renderIdeas(){
+ if($('#ideaC').hidden)return;const ds=whoIdea(),n=ds.length,r=dotR(n);
+ $('#iT').textContent=`Idées de placement pour ${n} danseuse${n>1?'s':''}`;
+ $('#ideas').innerHTML=n?IDEAS.map((x,i)=>`<button class="idea" data-k="${i}"><svg viewBox="0 0 100 60" aria-hidden="true"><rect width="100" height="60" class="fl"/>${x[1](n).map(fix).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="#ff7a96"/>`).join('')}</svg>${esc(x[0])}</button>`).join(''):'<p class="hint">Ajoute d\'abord tes danseuses.</p>';
+}
+function assign(ds,pts,mode,from){
+ const out={};
+ if(mode==='rand'){const s=[...ds].sort(()=>Math.random()-.5);s.forEach((d,i)=>out[d.id]=pts[i]);return out}
+ if(mode==='fair'){const R=analyze(),sc=d=>(R[d.id]?.front||0)+1.5*(R[d.id]?.solo||0)+Math.random()*.1;
+  const sl=pts.map((q,i)=>({q,v:q[1]*2-Math.abs(q[0]-50)*.3})).sort((a,b)=>b.v-a.v);
+  [...ds].sort((a,b)=>sc(a)-sc(b)).forEach((d,i)=>out[d.id]=sl[i].q);return out}
+ const pairs=[];ds.forEach(d=>{const a=(from||{})[d.id]||[50,75];pts.forEach((q,j)=>pairs.push([Math.hypot(num(a[0])-q[0],num(a[1])-q[1]),d.id,j]))});
+ pairs.sort((a,b)=>a[0]-b[0]);const used=new Set();
+ for(const[,id,j]of pairs){if(out[id]||used.has(j))continue;out[id]=pts[j];used.add(j)}return out;
+}
+let lastIdea=null;
+$('#ideas').addEventListener('click',e=>{
+ const b=e.target.closest('.idea');const c=C();if(!b||!c)return;
+ const [name,fn]=IDEAS[+b.dataset.k],ds=whoIdea(),pts=fn(ds.length).map(fix),p0=PP(),mode=$('#iMode').value;
+ if($('#iTgt').value==='cur'&&p0){
+  lastIdea={id:p0.id,pos:clone(p0.pos||{}),created:false};
+  const pos={...(p0.pos||{}),...assign(ds,pts,mode,p0.pos)};if($('#iWho').value==='all')Object.keys(pos).forEach(k=>{if(!c.dancers.some(d=>d.id===k))delete pos[k]});
+  p0.pos=pos;if(!p0.name)p0.name=name;saveP(p0);
+ }else{
+  const nx=P[pi+1],o=p0?(nx?(num(p0.o)+num(nx.o))/2:num(p0.o)+1):1;
+  const p={id:uid(),o,name,cue:'',pos:assign(ds,pts,mode,p0?.pos),solo:[]};
+  lastIdea={id:p.id,created:true};pi=p0?pi+1:0;saveP(p);
+  setTimeout(()=>document.querySelector('.th.on')?.scrollIntoView({inline:'nearest',block:'nearest'}),50);
+ }
+ $('#iUndo').disabled=false;toast(`« ${name} » appliqué au placement ${pi+1}`);
+ $('#stage').scrollIntoView({block:'nearest',behavior:'smooth'});
+});
+$('#iUndo').onclick=()=>{const u=lastIdea;if(!u)return;lastIdea=null;$('#iUndo').disabled=true;
+ if(u.created){P=P.filter(x=>x.id!==u.id);pi=Math.max(0,Math.min(pi,P.length-1));del(`choreos/${cur}/placements/${u.id}`);render()}
+ else{const p=P.find(x=>x.id===u.id);if(p){p.pos=u.pos;saveP(p)}}};
+['iWho'].forEach(i=>$('#'+i).onchange=renderIdeas);
+
+/* préférences d'affichage */
+const prefs=ls.get('choree.prefs2',{names:true,big:false,ideas:false,onlyAl:false});
+function applyPrefs(){ls.set('choree.prefs2',prefs);
+ $('#nmB').setAttribute('aria-pressed',prefs.names);$('#stage').classList.toggle('non',!prefs.names);
+ $('#bigB').setAttribute('aria-pressed',prefs.big);$('#app').classList.toggle('wide',prefs.big);$('#bigB').textContent=prefs.big?'Réduire la scène':'Agrandir la scène';
+ $('#ideaB').setAttribute('aria-pressed',prefs.ideas);$('#ideaC').hidden=!prefs.ideas;
+ $('#fAl').setAttribute('aria-pressed',prefs.onlyAl);}
+$('#nmB').onclick=()=>{prefs.names=!prefs.names;applyPrefs()};
+$('#bigB').onclick=()=>{prefs.big=!prefs.big;applyPrefs()};
+$('#ideaB').onclick=()=>{prefs.ideas=!prefs.ideas;applyPrefs();renderIdeas();if(prefs.ideas)$('#ideaC').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('#fAl').onclick=()=>{prefs.onlyAl=!prefs.onlyAl;applyPrefs();render()};
+function addP(){
+ const c=C();if(!c)return;const p0=PP(),nx=P[pi+1];
+ const o=p0?(nx?(num(p0.o)+num(nx.o))/2:num(p0.o)+1):1;
+ const p={id:uid(),o,name:'',cue:'',pos:p0?clone(p0.pos||{}):defaultPos(c),solo:[]};
+ pi=p0?pi+1:0;saveP(p);setTimeout(()=>{document.querySelector('.th.on')?.scrollIntoView({inline:'nearest',block:'nearest'});$('#pName').focus({preventScroll:true})},50);
+}
+function newChoreo(title,dancers,pls,notes){
+ const c={id:uid(),title,music:'',dancers,created:Date.now()};
+ choreos[c.id]=c;cur=c.id;subCid=null;
+ put('choreos/'+c.id,c);
+ (pls||[]).forEach(p=>put(`choreos/${c.id}/placements/${p.id}`,p));
+ (notes||[]).forEach(n=>put(`choreos/${c.id}/notes/${n.id}`,n));
+ follow();render();
+}
+function sample(){
+ const nm=['Léa','Inès','Chloé','Manon','Jade','Sarah'];
+ const ds=nm.map((n,i)=>({id:uid(),name:n,color:COLORS[i]}));
+ const L=[['Entrée en ligne','Intro, huit 1',[[50,46],[20,30],[35,30],[65,30],[50,14],[80,30]],[0]],
+  ['Le V','Couplet 1, huit 1',[[50,48],[38,36],[62,36],[26,26],[50,12],[74,26]],[]],
+  ['Deux groupes','Refrain 1',[[50,46],[15,20],[25,30],[75,30],[50,10],[85,20]],[0]],
+  ['Diagonale','Couplet 2',[[80,50],[62,42],[44,30],[26,20],[10,10],[50,14]],[]],
+  ['Final en arc','Dernier refrain',[[50,48],[25,42],[75,42],[35,26],[50,12],[65,26]],[0]]];
+ const pls=L.map((x,i)=>({id:uid(),o:i+1,name:x[0],cue:x[1],pos:Object.fromEntries(ds.map((d,k)=>[d.id,x[2][k]])),solo:x[3].map(k=>ds[k].id)}));
+ const notes=[{id:uid(),pid:pls[0].id,text:'Léa entre seule sur le 5-6-7-8, les autres arrivent sur le huit suivant.',by:me,at:Date.now()}];
+ newChoreo('Exemple – gala de juin',ds,pls,notes);
+}
+
+/* ---------- analyse ---------- */
+function analyze(){
+ const c=C(),R={};if(!c)return R;
+ c.dancers.forEach(d=>R[d.id]={n:0,front:0,mid:0,back:0,center:0,solo:0,streak:1,best:1,last:null,alerts:[]});
+ P.forEach(p=>{
+  const pos=p.pos||{},on=c.dancers.filter(d=>pos[d.id]),fr=on.filter(d=>num(pos[d.id][1])>=40);
+  c.dancers.forEach(d=>{const r=R[d.id],q=pos[d.id];
+   if(!q){r.last=null;r.streak=1;return}
+   const x=num(q[0]),y=num(q[1]);r.n++;
+   if(y>=40)r.front++;else if(y<20)r.back++;else r.mid++;
+   if(x>=33&&x<=67)r.center++;
+   if((p.solo||[]).includes(d.id)||(fr.length===1&&fr[0]===d&&on.length>=3))r.solo++;
+   if(r.last&&Math.hypot(x-r.last[0],y-r.last[1])<5){r.streak++;r.best=Math.max(r.best,r.streak)}else r.streak=1;
+   r.last=[x,y];
+  });
+ });
+ const act=Object.values(R).filter(r=>r.n),avg=act.length?act.reduce((a,r)=>a+r.front/r.n,0)/act.length:0;
+ if(P.length>=3)Object.values(R).forEach(r=>{
+  if(r.n<2)return;const f=r.front/r.n;
+  if(f>=.6&&f>=avg+.2)r.alerts.push(['hi',`Trop mise en avant : devant ${r.front}/${r.n}`]);
+  if(r.solo>=2&&r.solo/r.n>=.4)r.alerts.push(['hi',`Tout le temps en solo : ${r.solo}/${r.n}`]);
+  if(r.front===0&&r.n>=3)r.alerts.push(['lo','Jamais devant']);
+  else if(r.back/r.n>=.7)r.alerts.push(['lo',`Souvent au fond : ${r.back}/${r.n}`]);
+  if(r.n>=3&&r.center/r.n>=.75)r.alerts.push(['mid',`Toujours au centre : ${r.center}/${r.n}`]);
+  if(r.best>=3)r.alerts.push(['mid',`Même place ${r.best} placements d'affilée`]);
+ });
+ return R;
+}
+
+/* ---------- rendu ---------- */
+let pending=false;
+function render(){
+ if(dragging){pending=true;return}
+ const c=C();
+ const ids=sorted();
+ $('#pick').innerHTML=ids.length?ids.map(i=>`<option value="${esc(i)}"${i===cur?' selected':''}>${esc(choreos[i].title||'Sans titre')}</option>`).join(''):'<option>Aucune chorée</option>';
+ $('#pick').disabled=!ids.length;
+ setVal('#ttl',c?.title||'');setVal('#mus',c?.music||'');
+ $('#ttl').disabled=$('#mus').disabled=!c;
+ $('#cnt').textContent=c?`${c.dancers.length} danseuse${c.dancers.length>1?'s':''} · ${P.length} placement${P.length>1?'s':''}`:'';
+ $('#empty').hidden=!!c||!loaded;$('#app').hidden=!c;
+ if(!c)return;
+ const R=analyze();
+ renderStrip(c);renderStage(c,R);renderNotes();renderSide(c,R);renderIdeas();renderGroups();
+}
+const dotR=n=>n>18?2.3:n>12?3:n>8?3.6:4.5;
+function mini(p,c){const r=dotR(c.dancers.length);return `<svg viewBox="0 0 100 60" aria-hidden="true"><rect width="100" height="60" class="fl"/>${c.dancers.map(d=>{const q=(p.pos||{})[d.id];return q?`<circle cx="${num(q[0])}" cy="${num(q[1])}" r="${r}" fill="${esc(d.color)}"/>`:''}).join('')}</svg>`}
+function renderStrip(c){
+ $('#strip').innerHTML=P.map((p,i)=>`<button class="th${i===pi?' on':''}" data-i="${i}" aria-label="Placement ${i+1}"><b>${i+1}</b><span>${esc(p.name||'Sans nom')}</span>${mini(p,c)}</button>`).join('')+`<button class="th add" id="addP">+ Placement</button>`;
+}
+function mk(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
+function renderStage(c,R){
+ const p=PP(),has=!!p;
+ $('#pNum').textContent=has?pi+1:'–';$('#pTot').textContent=' / '+P.length;
+ setVal('#pName',p?.name||'');setVal('#pCue',p?.cue||'');
+ ['pName','pCue','prv','nxt','go','delP','mvL','mvR','addP2'].forEach(i=>$('#'+i).disabled=!has);
+ $('#prv').disabled=!has||pi===0;$('#nxt').disabled=!has||pi>=P.length-1;$('#mvL').disabled=!has||pi===0;$('#mvR').disabled=!has||pi>=P.length-1;
+ $('#go').disabled=P.length<2;
+ const g=$('#dz'),old=new Map([...g.children].map(e=>[e.dataset.d,e]));
+ const pos=p?.pos||{},nd=c.dancers.length,sc=nd<=8?1:nd<=14?.82:nd<=20?.68:.6;
+ c.dancers.forEach(d=>{
+  let e=old.get(d.id);
+  if(!e){e=mk('g',{class:'dn'});e.dataset.d=d.id;const ig=mk('g',{class:'in'});ig.append(mk('circle',{class:'sr',r:5.4}),mk('circle',{class:'b',r:3.6}),mk('text',{class:'i',y:.9}),mk('text',{class:'n',y:6.6}),mk('circle',{class:'bd',r:1.2,cx:2.8,cy:-2.8}));e.append(ig);e.style.transform='translate(50px,30px)';g.appendChild(e)}
+  old.delete(d.id);
+  e.firstChild.setAttribute('transform',`scale(${sc})`);
+  e.querySelector('.b').setAttribute('fill',d.color);
+  e.querySelector('.i').textContent=initials(d.name);
+  e.querySelector('.n').textContent=d.name;
+  const q=pos[d.id];
+  if(q)e.style.transform=`translate(${num(q[0])}px,${num(q[1])}px)`;
+  e.classList.toggle('off',!q);
+  e.classList.toggle('sel',d.id===selD);
+  e.classList.toggle('solo',!!q&&(p.solo||[]).includes(d.id));
+  e.classList.toggle('al',!!R[d.id]?.alerts.length);
+ });
+ old.forEach(e=>e.remove());
+ const th=$('#pth');th.innerHTML='';
+ if($('#paths').getAttribute('aria-pressed')==='true'&&pi>0){
+  const pp=P[pi-1].pos||{};
+  c.dancers.forEach(d=>{const a=pp[d.id],b=pos[d.id];if(!a||!b)return;
+   th.append(mk('line',{x1:num(a[0]),y1:num(a[1]),x2:num(b[0]),y2:num(b[1]),stroke:d.color,'stroke-width':.6,'stroke-dasharray':'1.5 1',opacity:.85}),mk('circle',{cx:num(a[0]),cy:num(a[1]),r:1.4,fill:'none',stroke:d.color,'stroke-width':.5}))});
+ }
+ const off=c.dancers.filter(d=>!pos[d.id]);
+ $('#tray').innerHTML=has&&off.length?'En coulisse : '+off.map(d=>`<button class="chip" data-on="${esc(d.id)}"><span class="dot" style="background:${esc(d.color)}"></span>${esc(d.name)}</button>`).join(''):(c.dancers.length?'':'Ajoute d\'abord tes danseuses dans la colonne « alertes d\'équilibre ».');
+ const sd=c.dancers.find(d=>d.id===selD);
+ $('#selbar').hidden=!(sd&&has&&pos[sd.id]);
+ if(sd){$('#sDot').style.background=sd.color;$('#sName').textContent=sd.name;$('#sSolo').setAttribute('aria-pressed',(p?.solo||[]).includes(sd.id))}
+}
+function renderNotes(){
+ const p=PP();$('#nNum').textContent=p?pi+1:'';
+ const list=p?N.filter(n=>n.pid===p.id).sort((a,b)=>num(a.at)-num(b.at)):[];
+ $('#notes').innerHTML=list.length?list.map(n=>`<div class="note"><p>${esc(n.text)}<small><span data-u="${esc(n.by)}">${esc(who(n.by))}</span> · ${esc(new Date(num(n.at)).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</small></p><button class="ic" data-dn="${esc(n.id)}" aria-label="Supprimer la note">✕</button></div>`).join(''):'<p class="hint" style="margin:0">Pas encore de note sur ce placement.</p>';
+ $('#nt').disabled=$('#nAdd').disabled=!p;
+ resolveNames(list.map(n=>n.by));
+}
+function who(id){if(id===me)return'Toi';return names[id]||'Une monitrice'}
+async function resolveNames(ids){
+ if(!U||!U.profiles)return;const need=[...new Set(ids)].filter(i=>i&&i!==me&&!names[i]&&i!=='moi');if(!need.length)return;
+ try{const ps=await U.profiles(need);need.forEach(i=>{if(ps?.[i]?.name)names[i]=ps[i].name});document.querySelectorAll('[data-u]').forEach(s=>s.textContent=who(s.dataset.u))}catch(e){}
+}
+function renderSide(c,R){
+ const fid=document.activeElement?.dataset?.dname;
+ const total=c.dancers.reduce((a,d)=>a+(R[d.id]?.alerts.length||0),0);
+ $('#aCount').textContent=total;
+ $('#aHint').textContent=P.length<3?'Les alertes apparaissent à partir de 3 placements.':total?'Rééquilibre les placements pour faire tourner les places devant et les solos.':'Les places sont bien réparties.';
+ $('#dl').innerHTML=c.dancers.filter(d=>!prefs.onlyAl||R[d.id]?.alerts.length).map(d=>{const r=R[d.id]||{n:0},n=r.n||1;
+  return `<div class="drow"><div class="dh"><button class="sw" style="background:${esc(d.color)}" data-col="${esc(d.id)}" aria-label="Changer la couleur"></button><input data-dname="${esc(d.id)}" value="${esc(d.name)}" aria-label="Prénom"><button class="ic" data-dd="${esc(d.id)}" aria-label="Retirer ${esc(d.name)}">✕</button></div>
+  <div class="bar" title="Devant ${r.front||0}, milieu ${r.mid||0}, fond ${r.back||0}"><i style="width:${(r.front||0)/n*100}%;background:var(--red)"></i><i style="width:${(r.mid||0)/n*100}%;background:#f59ab0"></i><i style="width:${(r.back||0)/n*100}%;background:#8a6f7c"></i></div>
+  <div class="nums"><span>Sur scène ${r.n||0}/${P.length}</span><span>Devant ${r.front||0}</span><span>Centre ${r.center||0}</span><span>Solo ${r.solo||0}</span></div>
+  ${r.alerts?.length?`<div class="al">${r.alerts.map(a=>`<span class="${a[0]}">${esc(a[1])}</span>`).join('')}</div>`:''}</div>`}).join('')||'<p class="hint">Aucune danseuse pour l\'instant.</p>';
+ if(fid){const e=document.querySelector(`[data-dname="${CSS.escape(fid)}"]`);if(e){e.focus();const l=e.value.length;e.setSelectionRange(l,l)}}
+}
+
+/* ---------- interactions ---------- */
+/* ---------- groupes de danseuses ---------- */
+const gIds=()=>Object.keys(groups).sort((a,b)=>String(groups[a].name).localeCompare(String(groups[b].name),'fr'));
+function renderGroups(){
+ const c=C(),ids=gIds();
+ $('#gl').innerHTML=ids.map(id=>{const g=groups[id],ds=g.dancers||[];return `<div class="drow"><div class="dh"><b style="flex:1">${esc(g.name||'Sans nom')}</b><span class="tm">${ds.length} danseuse${ds.length>1?'s':''}</span></div>
+  <div class="tm" style="white-space:normal">${esc(ds.slice(0,10).map(d=>d.name).join(', '))}${ds.length>10?'…':''}</div>
+  <div class="grow">${c?`<button class="btn" data-gi="${esc(id)}">Ajouter à cette chorée</button>`:''}<button class="btn" data-ge="${esc(id)}">Modifier</button><button class="ic" data-gd="${esc(id)}" aria-label="Supprimer le groupe">✕</button></div></div>`}).join('')||'<p class="hint">Aucun groupe enregistré pour l\'instant.</p>';
+ $('#gSave').disabled=!c||!c.dancers.length;
+ $('#eGl').textContent=ids.length?`Groupes enregistrés : ${ids.map(i=>groups[i].name).join(', ')}`:'';
+}
+let gEdit=null,gCols={};
+function openG(id,list,name){
+ gEdit=id;const g=id?groups[id]:null,ds=list||g?.dancers||[];
+ gCols=Object.fromEntries(ds.map(d=>[String(d.name).toLowerCase(),d.color]));
+ $('#gT').textContent=id?'Modifier le groupe':'Nouveau groupe';
+ $('#gN').value=name??g?.name??'';$('#gL').value=ds.map(d=>d.name).join('\n');
+ $('#gD').hidden=false;setTimeout(()=>(id||list?$('#gN'):$('#gN')).focus(),30);
+}
+$('#gOk').onclick=()=>{
+ const names=parseNames($('#gL').value);if(!names.length)return toast('Ajoute au moins un prénom');
+ const old=gEdit?groups[gEdit]:null,id=gEdit||uid(),used=names.map(n=>gCols[n.toLowerCase()]).filter(Boolean);
+ const dancers=names.map(n=>{let col=gCols[n.toLowerCase()];if(!col){col=nextColor(used);used.push(col)}return{name:n,color:col}});
+ const g={id,name:$('#gN').value.trim()||'Mon groupe',dancers,created:old?.created||Date.now()};
+ groups[id]=g;put('groups/'+id,g);$('#gD').hidden=true;renderGroups();toast(`Groupe « ${g.name} » enregistré (${dancers.length})`);
+};
+$('#gNew').onclick=$('#eGr').onclick=()=>openG(null);
+$('#gSave').onclick=()=>{const c=C();if(c)openG(null,c.dancers,c.title?'Groupe – '+c.title:'')};
+function importGroup(gid){
+ const c=C(),g=groups[gid];if(!c||!g)return;
+ const have=new Set(c.dancers.map(d=>d.name.trim().toLowerCase())),p=PP(),pos={...(p?.pos||{})},add=[];
+ (g.dancers||[]).forEach(x=>{if(have.has(String(x.name).trim().toLowerCase()))return;
+  const d={id:uid(),name:x.name,color:x.color||nextColor([...c.dancers,...add].map(d=>d.color))};add.push(d);if(p)pos[d.id]=freeSpot(pos)});
+ if(!add.length)return toast('Toutes ces danseuses sont déjà dans la chorée');
+ c.dancers=[...c.dancers,...add];saveC(c);if(p){p.pos=pos;saveP(p)}else render();
+ toast(`${add.length} danseuse${add.length>1?'s':''} ajoutée${add.length>1?'s':''}`);
+}
+$('#gl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.gi)importGroup(b.dataset.gi);
+ if(b.dataset.ge)openG(b.dataset.ge);
+ if(b.dataset.gd){const g=groups[b.dataset.gd];dialog(`Supprimer le groupe « ${g.name} » ?`,'Les chorées déjà créées gardent leurs danseuses.',[{t:'Garder'},{t:'Supprimer',danger:1,f:()=>{delete groups[g.id];del('groups/'+g.id);renderGroups()}}])}
+};
+function openNew(){
+ const ids=gIds();
+ $('#ncN').value='';
+ $('#ncG').innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(groups[id].name)} (${(groups[id].dancers||[]).length} danseuses)</option>`).join('')+'<option value="">Aucune, je les ajouterai</option>';
+ $('#ncG').value=ids.includes(prefs.lastG)?prefs.lastG:(ids[0]||'');
+ $('#ncD').hidden=false;setTimeout(()=>$('#ncN').focus(),30);
+}
+$('#ncOk').onclick=()=>{
+ const gid=$('#ncG').value,g=groups[gid];prefs.lastG=gid;applyPrefs();
+ const ds=(g?.dancers||[]).map(x=>({id:uid(),name:x.name,color:x.color}));
+ const pls=ds.length?[{id:uid(),o:1,name:'',cue:'',pos:defaultPos({dancers:ds}),solo:[]}]:[];
+ $('#ncD').hidden=true;newChoreo($('#ncN').value.trim()||'Nouvelle chorée',ds,pls);
+};
+$('#ncN').addEventListener('keydown',e=>{if(e.key==='Enter')$('#ncOk').click()});
+document.addEventListener('click',e=>{if(e.target.dataset?.x)e.target.closest('.dlg').hidden=true});
+$('#new').onclick=$('#eNew').onclick=openNew;
+$('#eEx').onclick=sample;
+$('#pick').onchange=e=>{cur=e.target.value;follow();render()};
+let tC;
+const editC=(k,v)=>{const c=C();if(!c)return;c[k]=v;choreos[c.id]=c;clearTimeout(tC);tC=setTimeout(()=>saveC(C()),600)};
+$('#ttl').oninput=e=>{editC('title',e.target.value);const o=$('#pick').selectedOptions[0];if(o)o.textContent=e.target.value||'Sans titre'};
+$('#mus').oninput=e=>editC('music',e.target.value);
+let tP;
+const editP=(k,v)=>{const p=PP();if(!p)return;p[k]=v;clearTimeout(tP);const id=p.id;tP=setTimeout(()=>{const q=P.find(x=>x.id===id);if(q)put(`choreos/${cur}/placements/${id}`,q)},600);const t=document.querySelector('.th.on span');if(t&&k==='name')t.textContent=v||'Sans nom'};
+$('#pName').oninput=e=>editP('name',e.target.value);
+$('#pCue').oninput=e=>editP('cue',e.target.value);
+const goTo=i=>{pi=Math.max(0,Math.min(P.length-1,i));render();document.querySelector('.th.on')?.scrollIntoView({inline:'nearest',block:'nearest'})};
+$('#prv').onclick=()=>goTo(pi-1);$('#nxt').onclick=()=>goTo(pi+1);
+$('#strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='addP')return addP();goTo(+b.dataset.i)};
+$('#addP2').onclick=addP;
+$('#paths').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');render()};
+function swap(d){const a=P[pi],b=P[pi+d];if(!a||!b)return;const o=a.o;a.o=b.o;b.o=o;pi+=d;put(`choreos/${cur}/placements/${a.id}`,a);saveP(b)}
+$('#mvL').onclick=()=>swap(-1);$('#mvR').onclick=()=>swap(1);
+$('#delP').onclick=()=>{const p=PP();if(!p)return;dialog('Supprimer ce placement ?',`Le placement ${pi+1}${p.name?' « '+p.name+' »':''} et ses notes seront effacés.`,[{t:'Garder'},{t:'Supprimer',danger:1,f:()=>{N.filter(n=>n.pid===p.id).forEach(n=>del(`choreos/${cur}/notes/${n.id}`));P=P.filter(x=>x.id!==p.id);pi=Math.max(0,pi-1);del(`choreos/${cur}/placements/${p.id}`);render()}}])};
+
+function stopPlay(){clearInterval(play);play=null;$('#go').textContent='▶ Enchaîner';document.documentElement.style.setProperty('--tt','.6s')}
+$('#go').onclick=()=>{
+ if(play)return stopPlay();
+ if(P.length<2)return;
+ const ms=+$('#spd').value;document.documentElement.style.setProperty('--tt',(ms*.65/1000)+'s');
+ if(pi>=P.length-1)pi=0;selD=null;$('#go').textContent='■ Stop';goTo(pi);
+ play=setInterval(()=>{if(pi>=P.length-1)return stopPlay();goTo(pi+1)},ms);
+};
+
+/* glisser-déposer */
+const svg=$('#stage');let drag=null;
+const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+svg.addEventListener('pointerdown',e=>{
+ const g=e.target.closest('.dn');
+ if(!g){if(selD){selD=null;render()}return}
+ if(!PP()||play)return;
+ e.preventDefault();selD=g.dataset.d;drag={id:selD,g,sx:e.clientX,sy:e.clientY,moved:false};dragging=true;g.classList.add('drag');
+ try{svg.setPointerCapture(e.pointerId)}catch(x){}
+ document.querySelectorAll('.dn.sel').forEach(x=>x.classList.remove('sel'));g.classList.add('sel');
+});
+svg.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;
+ drag.moved=true;const q=toSvg(e);drag.q=[clamp(q.x,2,98),clamp(q.y,2,58)];
+ drag.g.style.transform=`translate(${drag.q[0]}px,${drag.q[1]}px)`;
+});
+const end=()=>{
+ if(!drag)return;const d=drag;drag=null;dragging=false;d.g.classList.remove('drag');
+ if(d.moved&&d.q&&PP()){const p=PP();p.pos={...(p.pos||{}),[d.id]:d.q.map(v=>Math.round(v*2)/2)};saveP(p)}else render();
+ pending=false;
+};
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+
+$('#tray').onclick=e=>{const b=e.target.closest('[data-on]');const p=PP();if(!b||!p)return;
+ p.pos={...(p.pos||{}),[b.dataset.on]:freeSpot(p.pos)};selD=b.dataset.on;saveP(p)};
+$('#sSolo').onclick=()=>{const p=PP();if(!p||!selD)return;const s=new Set(p.solo||[]);s.has(selD)?s.delete(selD):s.add(selD);p.solo=[...s];saveP(p)};
+$('#sOff').onclick=()=>{const p=PP();if(!p||!selD)return;const o={...(p.pos||{})};delete o[selD];p.pos=o;p.solo=(p.solo||[]).filter(x=>x!==selD);selD=null;saveP(p)};
+
+/* notes */
+$('#nAdd').onclick=()=>{const p=PP(),t=$('#nt').value.trim();if(!p||!t)return;const n={id:uid(),pid:p.id,text:t,by:me,at:Date.now()};N.push(n);$('#nt').value='';renderNotes();put(`choreos/${cur}/notes/${n.id}`,n)};
+$('#notes').onclick=e=>{const b=e.target.closest('[data-dn]');if(!b)return;dialog('Supprimer cette note ?','Elle sera effacée définitivement.',[{t:'Garder'},{t:'Supprimer',danger:1,f:()=>{N=N.filter(n=>n.id!==b.dataset.dn);renderNotes();del(`choreos/${cur}/notes/${b.dataset.dn}`)}}])};
+
+/* danseuses */
+$('#dAdd').onclick=()=>{const c=C(),vs=$('#dIn').value.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);if(!c||!vs.length)return;
+ const p=PP(),pos={...(p?.pos||{})},add=[];
+ vs.forEach(v=>{const usedC=[...c.dancers,...add].map(d=>d.color);const col=COLORS.find(x=>!usedC.includes(x))||COLORS[(c.dancers.length+add.length)%COLORS.length];
+  const d={id:uid(),name:v,color:col};add.push(d);if(p)pos[d.id]=freeSpot(pos)});
+ c.dancers=[...c.dancers,...add];$('#dIn').value='';saveC(c);
+ if(p){p.pos=pos;saveP(p)}else render();
+ toast(add.length>1?`${add.length} danseuses ajoutées`:`${add[0].name} ajoutée`);$('#dIn').focus()};
+$('#dIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#dAdd').click()});
+let tD;
+$('#dl').addEventListener('input',e=>{const id=e.target.dataset.dname;if(!id)return;const c=C(),d=c.dancers.find(x=>x.id===id);if(!d)return;d.name=e.target.value;
+ const g=document.querySelector(`.dn[data-d="${CSS.escape(id)}"]`);if(g){g.querySelector('.n').textContent=d.name;g.querySelector('.i').textContent=initials(d.name)}
+ clearTimeout(tD);tD=setTimeout(()=>saveC(C()),600)});
+$('#dl').addEventListener('click',e=>{const c=C();const col=e.target.closest('[data-col]'),rm=e.target.closest('[data-dd]');
+ if(col){const d=c.dancers.find(x=>x.id===col.dataset.col);d.color=COLORS[(COLORS.indexOf(d.color)+1)%COLORS.length];saveC(c);render()}
+ if(rm){const d=c.dancers.find(x=>x.id===rm.dataset.dd);dialog(`Retirer ${d.name} ?`,'Elle disparaîtra de tous les placements de cette chorée.',[{t:'Garder'},{t:'Retirer',danger:1,f:()=>{c.dancers=c.dancers.filter(x=>x.id!==d.id);if(selD===d.id)selD=null;saveC(c);render()}}])}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=[...document.querySelectorAll('.dlg')].filter(x=>!x.hidden);if(o.length)o.forEach(x=>x.hidden=true);else if(play)stopPlay()}});
+
+/* démarrage */
+/* sauvegarde en fichier */
+const LK='choree.local.v2';
+function bkInfo(){const t=ls.get('choree.lastExport',0);$('#bkI').textContent=t?`Dernière sauvegarde exportée le ${new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}.`:'Tu n\'as encore jamais exporté de sauvegarde.'}
+$('#bkB').onclick=()=>{bkInfo();$('#bkD').hidden=false};
+$('#bkE').onclick=async()=>{
+ const name=`choree-sauvegarde-${new Date().toLocaleDateString('fr-CA')}.json`;
+ const blob=new Blob([JSON.stringify({app:'choree',v:2,at:Date.now(),data:ls.get(LK,{})})],{type:'application/json'});
+ const done=()=>{ls.set('choree.lastExport',Date.now());bkInfo();toast('Sauvegarde exportée')};
+ try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde Chorée'});return done()}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);done();
+};
+$('#bkF').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ let d=null;try{const j=JSON.parse(await f.text());d=j&&j.app==='choree'&&j.data&&typeof j.data==='object'?j.data:null}catch(x){}
+ if(!d)return toast('Ce fichier n\'est pas une sauvegarde Chorée');
+ const n=Object.keys(d).filter(k=>/^choreos\/[^/]+$/.test(k)).length,g=Object.keys(d).filter(k=>/^groups\/[^/]+$/.test(k)).length;
+ $('#bkD').hidden=true;
+ dialog('Importer cette sauvegarde ?',`${n} chorée${n>1?'s':''} et ${g} groupe${g>1?'s':''} vont être ajoutés à ce téléphone. Si une chorée existe déjà ici, elle est remplacée par la version du fichier.`,[{t:'Annuler'},{t:'Importer',f:()=>{const S=ls.get(LK,{});Object.entries(d).forEach(([k,v])=>{if(/^(choreos|groups)\//.test(k)&&v&&typeof v==='object')S[k]=v});ls.set(LK,S);location.reload()}}]);
+};
+try{navigator.storage?.persist?.()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+applyPrefs();render();
+start(memDb(),'local');
+setTimeout(()=>{const t=ls.get('choree.lastExport',0);if(Object.keys(choreos).length&&Date.now()-t>14*864e5)toast('Pense à exporter une sauvegarde (bouton Sauvegarde)')},1500);
+}
+</script>
+</body>
+</html>
